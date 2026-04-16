@@ -1,0 +1,41 @@
+services:
+  llama-cpp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: llama_cpp_custom
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    environment:
+      - CUDA_VISIBLE_DEVICES=0
+    command: >
+      -m /models/gemma-4-26B-A4B-it-UD-Q6_K_XL.gguf
+      --alias gemma4moe
+      --parallel 1
+      --jinja
+      --ctx-size 200000
+      -b 4096
+      -ub 1024   
+      --no-mmap
+      --cache-type-k q8_0
+      --cache-type-v q8_0
+      --host 0.0.0.0
+      --port 8080
+      --fit on
+      --fit-target 256
+      -t 6
+      -fa on
+      --temp 1.0
+      --top-p 0.95
+      --top-k 40
+      --min-p 0.01
